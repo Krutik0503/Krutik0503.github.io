@@ -4,56 +4,65 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registration</title>
-    <link rel="stylesheet" href="style.css">
+    <!-- Подключаем Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-
-    <table class="tablica" style="height:60vh" border="1">
-        <tr>
-            <td class="left" style="width:10vw">
-                <ul>
-                    <li><a href="index.html">Главная страница</a></li>
-                    <li><a href="table.html">Таблица</a></li>
-                    <li><a href="bootstrap.html">bootstrap</a></li>
-                    <li><a href="flutter.html">flutter</a></li>
-                    <li><a href="flex.html">flex</a></li>
+<body class="bg-light">
+    <div class="container-fluid min-vh-100">
+        <div class="row min-vh-100">
+            <!-- Боковое меню -->
+            <nav class="col-md-3 col-lg-2 bg-dark text-white p-3">
+                <h4 class="mb-4 text-center">Меню</h4>
+                <ul class="nav flex-column gap-2 text-center text-md-start">
+                    <li class="nav-item"><a class="nav-link text-white active" href="index.html">Главная страница</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="table.html">Таблица</a></li>
+                    <li class="nav-item"><a class="nav-link text-white fw-bold text-info" href="bootstrap.html">Bootstrap</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="flutter.html">Flutter</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="flex.html">Flex</a></li>
                 </ul>
-            </td>
+            </nav>
 
-            <td class="content" style="width:80vw">
-                <div class="Zagolovok">
-                    <h1>Регистрация</h1>
-
-                    <div class="button1">
-                        <button class="btn-own" id="googleBtn">
-                            Зарегистрироваться через Gmail
-                        </button>
+            <!-- Основной контент -->
+            <main class="col-md-9 col-lg-10 p-4">
+                <div class="card shadow-sm p-4 mb-4 bg-white rounded">
+                    <h1 class="mb-4">Регистрация</h1>
+                    <div class="d-flex gap-2 flex-wrap mb-3">
+                        <button class="btn btn-danger px-4" id="googleBtn">Регистрация через Gmail</button>
+                        <button class="btn btn-dark px-4" id="githubBtn">Регистрация через GitHub</button>
                     </div>
-                    <div class="button2">
-                        <button class="btn-own" id="githubBtn">
-                            Зарегистрироваться через GitHub
-                        </button>
-                    </div>
-<!-- Форма добавления студента -->
-<div style="margin-top:30px; border-top: 1px solid #ccc; padding-top: 20px;">
-    <h3>Добавить студента</h3>
-    <input type="text" id="studentName" placeholder="Имя студента" style="padding: 8px; margin-right: 5px;">
-    <input type="number" id="studentAge" placeholder="Возраст" style="padding: 8px; margin-right: 5px;">
-    <button class="btn-own" id="addStudentBtn">Добавить</button>
-    <p id="dbStatus" style="margin-top:10px; font-weight:bold;"></p>
-</div>
-
-                    <!-- Статус / ошибки -->
-                    <p id="status" style="margin-top:20px; color:#333;"></p>
-
-                    <!-- Кнопка выхода (появляется после входа) -->
-                    <button class="btn-own" id="logoutBtn" style="display:none; margin-top:10px;">
-                        Выйти
-                    </button>
+                    <p id="status" class="alert alert-info py-2 m-0 mt-2" style="display:none;"></p>
+                    <button class="btn btn-outline-danger btn-sm mt-3" id="logoutBtn" style="display:none;">Выйти</button>
                 </div>
-            </td>
-        </tr>
-    </table>
+
+                <div class="row g-4">
+                    <!-- Форма добавления -->
+                    <div class="col-md-6">
+                        <div class="card shadow-sm p-4 h-100 bg-white rounded">
+                            <h3 class="mb-3">Добавить студента</h3>
+                            <div class="mb-3">
+                                <label for="studentName" class="form-label">Имя студента</label>
+                                <input type="text" class="form-control" id="studentName" placeholder="Иван Иванов">
+                            </div>
+                            <div class="mb-3">
+                                <label for="studentAge" class="form-label">Возраст</label>
+                                <input type="number" class="form-control" id="studentAge" placeholder="20">
+                            </div>
+                            <button class="btn btn-primary w-100 py-2" id="addStudentBtn">Добавить</button>
+                            <p id="dbStatus" class="mt-3 small fw-bold"></p>
+                        </div>
+                    </div>
+
+                    <!-- Список студентов -->
+                    <div class="col-md-6">
+                        <div class="card shadow-sm p-4 h-100 bg-white rounded">
+                            <h3 class="mb-3">Список студентов</h3>
+                            <ul id="studentsList" class="list-group list-group-flush"></ul>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -65,12 +74,19 @@
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            push,
+            onValue 
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-        // Ваша конфигурация
+        // Конфигурация Firebase (Spark тариф)
         const firebaseConfig = {
             apiKey: "AIzaSyBZZ8Z6S-5nDULrT9tnXmIoKB6DeayZT34",
             authDomain: "project-1-f8d53.firebaseapp.com",
             projectId: "project-1-f8d53",
+            databaseURL: "https://project-1-f8d53-default-rtdb.firebaseio.com",
             storageBucket: "project-1-f8d53.firebasestorage.app",
             messagingSenderId: "390655924744",
             appId: "1:390655924744:web:fa7f3c2aef7ad661400fbd",
@@ -79,54 +95,98 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getDatabase(app);
 
+        const studentsListEl = document.getElementById('studentsList');
         const statusEl = document.getElementById('status');
         const logoutBtn = document.getElementById('logoutBtn');
+        const studentNameInput = document.getElementById('studentName');
+        const studentAgeInput = document.getElementById('studentAge');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const dbStatusEl = document.getElementById('dbStatus');
 
-        // ---------- Вход через Gmail (Google) ----------
+        // Получение данных в реальном времени
+        onValue(ref(db, 'students'), (snapshot) => {
+            studentsListEl.innerHTML = ''; 
+            if (snapshot.exists()) {
+                const studentsData = snapshot.val();
+                Object.keys(studentsData).forEach((key) => {
+                    const student = studentsData[key];
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item d-flex justify-content-between align-items-center bg-transparent border-0 border-bottom px-0 py-2';
+                    li.innerHTML = `<span>🎓 ${student.name}</span> <span class="badge bg-secondary rounded-pill">${student.age} лет</span>`;
+                    studentsListEl.appendChild(li);
+                });
+            } else {
+                studentsListEl.innerHTML = '<li class="list-group-item text-muted border-0 px-0">Студентов пока нет</li>';
+            }
+        });
+
+        // Вход через Google
         document.getElementById('googleBtn').addEventListener('click', async () => {
             const provider = new GoogleAuthProvider();
             try {
-                const result = await signInWithPopup(auth, provider);
-                statusEl.textContent = `Вы вошли как: ${result.user.email}`;
+                await signInWithPopup(auth, provider);
             } catch (error) {
-                statusEl.textContent = `Ошибка Google: ${error.code} — ${error.message}`;
-                console.error(error);
+                statusEl.textContent = `Ошибка Google: ${error.code}`;
+                statusEl.style.display = 'block';
             }
         });
 
-        // ---------- Вход через GitHub ----------
+        // Вход через GitHub
         document.getElementById('githubBtn').addEventListener('click', async () => {
             const provider = new GithubAuthProvider();
             try {
-                const result = await signInWithPopup(auth, provider);
-                statusEl.textContent = `Вы вошли как: ${result.user.email || result.user.displayName}`;
+                await signInWithPopup(auth, provider);
             } catch (error) {
-                statusEl.textContent = `Ошибка GitHub: ${error.code} — ${error.message}`;
-                console.error(error);
+                statusEl.textContent = `Ошибка GitHub: ${error.code}`;
+                statusEl.style.display = 'block';
             }
         });
 
-        // ---------- Выход ----------
+        // Выход
         logoutBtn.addEventListener('click', async () => {
             try {
                 await signOut(auth);
-                statusEl.textContent = 'Вы вышли из системы';
             } catch (error) {
                 statusEl.textContent = `Ошибка выхода: ${error.message}`;
             }
         });
 
-        // ---------- Отслеживание состояния входа ----------
+        // Изменение статуса
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 statusEl.textContent = `Авторизован: ${user.email || user.displayName}`;
+                statusEl.style.display = 'block';
                 logoutBtn.style.display = 'inline-block';
             } else {
+                statusEl.style.display = 'none';
                 logoutBtn.style.display = 'none';
+            }
+        });
+
+        // Добавление данных
+        addStudentBtn.addEventListener('click', async () => {
+            const name = studentNameInput.value.trim();
+            const age = parseInt(studentAgeInput.value.trim(), 10);
+
+            if (!name || isNaN(age)) {
+                dbStatusEl.textContent = 'Укажите корректные имя и возраст.';
+                dbStatusEl.className = 'mt-3 small fw-bold text-danger';
+                return;
+            }
+
+            try {
+                await push(ref(db, 'students'), { name, age, addedAt: Date.now() });
+                dbStatusEl.textContent = 'Студент успешно сохранен!';
+                dbStatusEl.className = 'mt-3 small fw-bold text-success';
+                studentNameInput.value = '';
+                studentAgeInput.value = '';
+            } catch (error) {
+                dbStatusEl.textContent = `Ошибка: ${error.message}`;
+                dbStatusEl.className = 'mt-3 small fw-bold text-danger';
             }
         });
     </script>
 </body>
 </html>
-   
