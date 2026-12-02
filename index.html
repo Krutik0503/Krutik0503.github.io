@@ -13,10 +13,10 @@
             <!-- Боковое меню -->
             <nav class="col-md-3 col-lg-2 bg-dark text-white p-3">
                 <h4 class="mb-4 text-center">Меню</h4>
-                <ul class="nav flex-column gap-2 text-center text-md-start">
-                    <li class="nav-item"><a class="nav-link text-white active" href="index.html">Главная страница</a></li>
+                <ul class="nav flex-column gap-2 text-center text-md-start" id="sidebarMenu">
+                    <li class="nav-item"><a class="nav-link text-white" href="index.html">Главная страница</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="Table.html">Таблица</a></li>
-                    <li class="nav-item"><a class="nav-link text-white fw-bold text-info" href="bootstrap.html">Bootstrap</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="bootstrap.html">Bootstrap</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="flutter.html">Flutter</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="flex.html">Flex</a></li>
                 </ul>
@@ -80,6 +80,17 @@
             push,
             onValue 
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        // Автоматическая подсветка активного пункта меню на основе текущего URL
+        const currentFileName = window.location.pathname.split('/').pop() || 'index.html';
+        document.querySelectorAll('#sidebarMenu .nav-link').forEach(link => {
+            const linkHref = link.getAttribute('href');
+            if (linkHref && linkHref.toLowerCase() === currentFileName.toLowerCase()) {
+                link.classList.add('active', 'fw-bold', 'text-info');
+            } else {
+                link.classList.remove('active', 'fw-bold', 'text-info');
+            }
+        });
 
         // Конфигурация Firebase (Spark тариф)
         const firebaseConfig = {
