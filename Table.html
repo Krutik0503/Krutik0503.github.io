@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таблица студентов</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container-fluid min-vh-100">
+        <div class="row min-vh-100">
+            <!-- Боковое меню (активна вкладка Таблица) -->
+            <nav class="col-md-3 col-lg-2 bg-dark text-white p-3">
+                <h4 class="mb-4 text-center">Меню</h4>
+                <ul class="nav flex-column gap-2 text-center text-md-start">
+                    <li class="nav-item"><a class="nav-link text-white" href="index.html">Главная страница</a></li>
+                    <li class="nav-item"><a class="nav-link text-white active fw-bold text-info" href="table.html">Таблица</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="bootstrap.html">Bootstrap</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="flutter.html">Flutter</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="flex.html">Flex</a></li>
+                </ul>
+            </nav>
+
+            <!-- Основной контент -->
+            <main class="col-md-9 col-lg-10 p-4">
+                <div class="card shadow-sm p-4 bg-white rounded">
+                    <h1 class="mb-4">Таблица студентов</h1>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Имя студента</th>
+                                    <th>Возраст</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">Загрузка данных...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        // Ваша конфигурация Firebase (Spark тариф)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBZZ8Z6S-5nDULrT9tnXmIoKB6DeayZT34",
+            authDomain: "project-1-f8d53.firebaseapp.com",
+            projectId: "project-1-f8d53",
+            databaseURL: "https://project-1-f8d53-default-rtdb.firebaseio.com",
+            storageBucket: "project-1-f8d53.firebasestorage.app",
+            messagingSenderId: "390655924744",
+            appId: "1:390655924744:web:fa7f3c2aef7ad661400fbd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const tableBody = document.getElementById('tableBody');
+
+        // Получение данных из Realtime Database
+        onValue(ref(db, 'students'), (snapshot) => {
+            tableBody.innerHTML = '';
+            if (snapshot.exists()) {
+                const students = snapshot.val();
+                Object.values(students).forEach((student) => {
+                    const row = `<tr>
+                        <td>🎓 ${student.name}</td>
+                        <td><span class="badge bg-secondary">${student.age} лет</span></td>
+                    </tr>`;
+                    tableBody.innerHTML += row;
+                });
+            } else {
+                tableBody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">Студентов пока нет</td></tr>';
+            }
+        });
+    </script>
+</body>
+</html>
